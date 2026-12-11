@@ -1,14 +1,14 @@
 [project]
 name = "lettermint-django"
 version = "0.5.0"
-description = "Django email backend for Lettermint"
+description = "Django email backend for Lettermint with delivery tracking: signed webhooks store every message and event (delivered, bounced, opened, clicked) in your database and admin"
 authors = [{name = "Sjoerd Zaalberg van Zelst", email = "hello@zzinnovate.com"}]
 license = "MIT"
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
-keywords = ["lettermint", "django", "email", "backend"]
+keywords = ["lettermint", "django", "email", "backend", "webhooks", "tracking", "bulk"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Framework :: Django",
     "Framework :: Django :: 4.2",

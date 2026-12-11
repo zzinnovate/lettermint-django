@@ -6,7 +6,13 @@
 ![Python Version](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)
 ![Django Version](https://img.shields.io/badge/django-4.2%20%7C%205.x%20%7C%206.x-092E20)
 
-An unofficial Django email backend for [Lettermint](https://lettermint.co/). Drop it in as your `EMAIL_BACKEND` and all Django mail (`send_mail()`, `EmailMessage`, `EmailMultiAlternatives`) routes through the Lettermint API. Supports per-message routing, HTML emails, attachments, and reply-to headers with no changes to your existing email code. An optional tracking application records sent messages and delivery events through Lettermint webhooks.
+Send all Django mail through [Lettermint](https://lettermint.co/) and see what happened to it. lettermint-django is a drop-in email backend plus an optional Django app that receives Lettermint's webhooks and keeps every sent message and its delivery events in your database.
+
+- **Drop-in backend**: `send_mail()`, `EmailMessage`, `EmailMultiAlternatives`, attachments, reply-to, per-message routes and tags, with no changes to your existing email code
+- **Delivery tracking**: a signed webhook endpoint, `LmEmailMessage` and `LmEmailEvent` models in the Django admin, and signals for delivered, bounced and failed mail
+- **Bulk sending** through Lettermint's batch endpoint, with a result per recipient
+- **Privacy controls**: hashed recipients, minimal event data, and a retention period with `lettermint_prune`
+- **Django 4.2 to 6.1**, including Django 6.1's `MAILERS`
 
 Built and maintained by [zzinnovate](https://github.com/zzinnovate). Not affiliated with Lettermint.
 
