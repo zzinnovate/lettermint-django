@@ -44,8 +44,8 @@ lm_email_delivered.connect(my_handler)
 - `lm_email_delivered`: Emitted when email delivery confirmed
 - `lm_email_bounced`: Emitted when a soft or hard bounce is detected
 - `lm_email_failed`: Emitted when Lettermint reports a failed message
-- `lm_email_opened`: Emitted when email opened (v0.4.0+)
-- `lm_email_clicked`: Emitted when link clicked (v0.4.0+)
+- `lm_email_opened`: Emitted when email opened (planned for v0.6.0)
+- `lm_email_clicked`: Emitted when link clicked (planned for v0.6.0)
 
 ### Manager Methods & Functions
 
