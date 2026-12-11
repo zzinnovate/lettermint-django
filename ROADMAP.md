@@ -100,7 +100,7 @@ lettermint-django is actively developed with a clear path to a stable 1.0 releas
 - [x] **Webhook verification**: `Webhook.verify(raw_body, headers)` with both `X-Lettermint-Signature` and `X-Lettermint-Delivery`; rejections are logged with the SDK's reason
 - [x] **Failure reasons**: `BulkItem.reason` keeps Lettermint's HTTP status and response body with the 3.x exceptions
 - [x] **Documentation**: SDK exception types that can appear in `BulkItem.error`
-- [ ] **Production testing**: 0.5.0b1 in production use against the live Lettermint API, covering single sends, bulk sends and webhook delivery, before 0.5.0 final
+- [x] **Production testing**: 0.5.0b1 in production use against the live Lettermint API before 0.5.0 final
 
 ### Breaking Changes
 
