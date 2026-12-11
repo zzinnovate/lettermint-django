@@ -12,6 +12,10 @@ The final release of 0.5.0b1; the code is unchanged.
 
 - Django 6.1 support, tested in CI. The backend also works as a Django 6.1 mailer: `MAILERS = {"default": {"BACKEND": "lettermint_django.LettermintEmailBackend"}}`
 
+### Changed
+
+- Development status Beta. The package description and the README now name the delivery tracking: the signed webhook and the app that stores every message and event
+
 ## [0.5.0b1] - 2026-11-20
 
 Builds on 0.4.0b2; there is no 0.4.0 final release.
