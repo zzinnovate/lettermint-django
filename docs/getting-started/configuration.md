@@ -11,6 +11,14 @@ EMAIL_BACKEND = "lettermint_django.LettermintEmailBackend"
 LETTERMINT_API_KEY = os.getenv("LETTERMINT_API_KEY")
 ```
 
+On Django 6.1 and later you can name the backend in `MAILERS` instead of `EMAIL_BACKEND`, which Django 6.1 deprecates:
+
+```python
+MAILERS = {"default": {"BACKEND": "lettermint_django.LettermintEmailBackend"}}
+```
+
+The `LETTERMINT_*` settings are read the same way in both cases.
+
 No `INSTALLED_APPS` entry is needed for sending emails. Add `lettermint_django` to `INSTALLED_APPS` only when you want [email tracking](tracking.md).
 
 ## Environment variable

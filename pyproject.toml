@@ -1,6 +1,6 @@
 [project]
 name = "lettermint-django"
-version = "0.5.0b1"
+version = "0.5.0"
 description = "Django email backend for Lettermint"
 authors = [{name = "Sjoerd Zaalberg van Zelst", email = "hello@zzinnovate.com"}]
 license = "MIT"
@@ -16,6 +16,7 @@ classifiers = [
     "Framework :: Django :: 5.1",
     "Framework :: Django :: 5.2",
     "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
