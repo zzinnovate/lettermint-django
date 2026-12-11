@@ -100,7 +100,7 @@ lettermint-django is actively developed with a clear path to a stable 1.0 releas
 - [x] **Webhook verification**: `Webhook.verify(raw_body, headers)` with both `X-Lettermint-Signature` and `X-Lettermint-Delivery`; rejections are logged with the SDK's reason
 - [x] **Failure reasons**: `BulkItem.reason` keeps Lettermint's HTTP status and response body with the 3.x exceptions
 - [x] **Documentation**: SDK exception types that can appear in `BulkItem.error`
-- [x] **Production testing**: 0.5.0b1 in production use against the live Lettermint API before 0.5.0 final
+- [x] **Production testing**: 0.5.0b1 in production use against the live Lettermint API, covering single sends, bulk sends and webhook delivery, before 0.5.0 final
 
 ### Breaking Changes
 
@@ -118,12 +118,12 @@ lettermint-django is actively developed with a clear path to a stable 1.0 releas
 
 **Target:** Q4 2026
 
-**Goal:** Extend tracking with engagement events and provide analytics helpers.
+**Goal:** Build on the stored engagement events with signals and analytics helpers.
 
 ### Features
 
-- [ ] **Engagement Events**: Support `message.opened`, `message.clicked` webhook events
-- [ ] **Event Signals**: `email_opened`, `email_clicked` signals for engagement tracking
+- [x] **Engagement Events**: `message.opened` and `message.clicked` are stored and set the message status (since v0.3.0); `not_opened()` filters on them (since v0.4.0)
+- [ ] **Event Signals**: `lm_email_opened`, `lm_email_clicked` signals for engagement tracking (until then, `lm_email_event` fires for these events)
 - [ ] **Analytics Helpers**: Query builders for bounce rate, open rate, click-through rate calculations
 - [ ] **Advanced Filtering**: Status filters by date range, recipient, route, engagement type
 - [ ] **Webhook Retry & Delivery Logs**: Track webhook delivery attempts and failures
@@ -194,8 +194,8 @@ These are ideas for post-1.0 or community contributions:
 |---------|--------|---------------|
 | 0.2.x | Maintenance | 1.0.0 release |
 | 0.3.x | Maintenance | 1.0.0 release |
-| 0.4.x | Current | 1.0.0 release |
-| 0.5.x | Planned | 1.0.0 release |
+| 0.4.x | Maintenance | 1.0.0 release |
+| 0.5.x | Current | 1.0.0 release |
 | 1.0.0 | Planned | 2 years after release |
 
 ---
