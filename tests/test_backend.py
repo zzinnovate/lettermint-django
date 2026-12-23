@@ -248,9 +248,10 @@ class TestMessageId:
             LettermintEmailBackend().send_messages([simple_email])
         assert simple_email.lettermint_message_id is None
 
-    def test_response_without_an_id_gives_none(self, mock_lettermint, simple_email):
+    @pytest.mark.parametrize("response", [{"status": "pending"}, {"message_id": " "}, None, "accepted"])
+    def test_response_without_an_id_gives_none(self, mock_lettermint, simple_email, response):
         _, _, mock_emails = mock_lettermint
-        mock_emails.send.return_value = {"status": "pending"}
+        mock_emails.send.return_value = response
         LettermintEmailBackend().send_messages([simple_email])
         assert simple_email.lettermint_message_id is None
 
