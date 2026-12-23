@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from django.db import transaction
 
 from .enabled import is_tracking_enabled
+from .extract_message_id import extract_message_id
 from .privacy_settings import store_subject
 from .store_address import store_address
 
@@ -33,7 +34,7 @@ def record_sent(
     if not is_tracking_enabled():
         return None
 
-    message_id = _extract_message_id(response)
+    message_id = extract_message_id(response)
     if not message_id:
         logger.warning("Lettermint response has no message_id; message not tracked: %r", response)
         return None
@@ -62,12 +63,3 @@ def record_sent(
     except Exception:
         logger.exception("Failed to record sent Lettermint message %s", message_id)
         return None
-
-
-def _extract_message_id(response: object) -> str | None:
-    if not isinstance(response, Mapping):
-        return None
-    message_id = response.get("message_id")
-    if isinstance(message_id, str) and message_id.strip():
-        return message_id.strip()
-    return None

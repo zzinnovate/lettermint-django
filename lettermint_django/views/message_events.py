@@ -3,7 +3,8 @@
 Signature verification is done by the Lettermint SDK (HMAC-SHA256 over the
 raw body with a timestamp tolerance; both ``X-Lettermint-Signature`` and
 ``X-Lettermint-Delivery`` are required). Verified events are stored via
-:func:`lettermint_django.tracking.record_event`.
+:func:`lettermint_django.tracking.record_event` and passed on with
+``lm_webhook_received``.
 """
 
 import logging
@@ -15,6 +16,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from lettermint import Webhook, WebhookVerificationError
 
+from ..signals import lm_webhook_received
 from ..tracking import record_event
 
 logger = logging.getLogger("lettermint_django")
@@ -43,6 +45,10 @@ def message_events(request):
     ``200`` otherwise. ``webhook.test``, ``message.inbound`` and events without
     a ``data.message_id`` (suppression events) are acknowledged without being
     stored; the JSON response says ``"stored": false`` for them.
+
+    ``lm_webhook_received`` is sent for every verified delivery but
+    ``webhook.test``. A receiver that raises turns the answer into a ``5xx``, so
+    Lettermint delivers the event again.
     """
     secret = get_webhook_secret()
 
@@ -58,4 +64,5 @@ def message_events(request):
         return JsonResponse({"received": True, "stored": False})
 
     event, created = record_event(payload)
+    lm_webhook_received.send(sender=message_events, payload=payload)
     return JsonResponse({"received": True, "stored": created})

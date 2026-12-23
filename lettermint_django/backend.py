@@ -12,7 +12,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import EmailMessage
 from django.core.mail.backends.base import BaseEmailBackend
 
-from .tracking import record_sent
+from .tracking import extract_message_id, record_sent
 
 if TYPE_CHECKING:
     from lettermint.types import SendMailRequest, SendMailResponse
@@ -131,7 +131,11 @@ class LettermintEmailBackend(BaseEmailBackend):
         when the message has no recipients or the connection is not open. SDK
         errors propagate. With tracking installed the message is recorded as
         an ``LmEmailMessage``, unless its ``X-Lettermint-Track`` header is off.
+
+        The id is also set on the message as ``lettermint_message_id``, with or
+        without tracking, and is ``None`` when the send failed.
         """
+        email_message.lettermint_message_id = None
         if not email_message.recipients():
             return None
 
@@ -140,6 +144,7 @@ class LettermintEmailBackend(BaseEmailBackend):
 
         payload = self.build_payload(email_message)
         response = self.connection.emails.send(payload)
+        email_message.lettermint_message_id = extract_message_id(response)
         if self._resolve_track(email_message):
             record_sent(payload, response)
         return response

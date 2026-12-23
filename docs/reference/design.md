@@ -94,7 +94,8 @@ urlpatterns = [
 2. Verify signature and timestamp with the SDK's `lettermint.Webhook` (sync)
 3. `get_or_create` the `LmEmailEvent` on the event id and update the message status, in one transaction (idempotent)
 4. Emit `lm_email_event` plus the event-specific signal via `send_robust` (sync)
-5. Return 200 OK to Lettermint
+5. Send `lm_webhook_received` with the verified payload, also when nothing was stored
+6. Return 200 OK to Lettermint
 
 **Rationale:**
 - Simplicity: no Celery/RQ setup required
@@ -110,7 +111,8 @@ urlpatterns = [
 **Mitigation:**
 - Keep webhook handler lightweight (avoid external API calls)
 - Use database transactions for atomicity
-- Signal receiver exceptions are logged and never propagated (`send_robust`), so user code cannot trigger retries
+- Exceptions in receivers of the `lm_email_*` signals are logged and never propagated (`send_robust`), so user code cannot trigger retries
+- `lm_webhook_received` is the exception: a project that stores events itself needs the retry when its write fails, so it is sent with `send` and from the view
 - Database errors return a 5xx so Lettermint retries; the unique event id keeps retries idempotent
 
 ### Bulk Sending: No Retries

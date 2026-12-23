@@ -18,6 +18,7 @@ from lettermint_django.signals import (
     lm_email_delivered,
     lm_email_event,
     lm_email_failed,
+    lm_webhook_received,
 )
 
 from .conftest import WEBHOOK_SECRET, sign_webhook, webhook_payload
@@ -572,3 +573,55 @@ class TestWebhookPrivacy:
         assert "@" not in event.recipient
         assert event.data["recipient"] == event.recipient
         assert LmEmailEvent.objects.for_recipient("recipient@example.com").get() == event
+
+
+class TestWebhookReceived:
+    @pytest.fixture
+    def received(self):
+        payloads = []
+
+        def receiver(sender, payload, **kwargs):
+            payloads.append(payload)
+
+        lm_webhook_received.connect(receiver)
+        yield payloads
+        lm_webhook_received.disconnect(receiver)
+
+    def test_sends_the_verified_payload(self, post_webhook, received):
+        payload = webhook_payload("message.hard_bounced", response=BOUNCE_RESPONSE)
+        assert post_webhook(payload).status_code == 200
+        assert received == [payload]
+
+    def test_sent_with_tracking_off(self, settings, post_webhook, received):
+        settings.LETTERMINT_TRACKING = False
+        response = post_webhook(webhook_payload("message.delivered"))
+        assert response.json() == {"received": True, "stored": False}
+        assert len(received) == 1
+        assert LmEmailEvent.objects.count() == 0
+
+    def test_not_sent_for_a_rejected_delivery(self, post_webhook, received):
+        assert post_webhook(webhook_payload("message.delivered"), secret="whsec_wrong").status_code == 400
+        assert received == []
+
+    def test_not_sent_for_the_dashboard_test(self, post_webhook, received):
+        post_webhook({"id": "evt_test", "event": "webhook.test", "data": {}})
+        assert received == []
+
+    def test_a_failing_receiver_makes_lettermint_retry(self, client, post_webhook):
+        calls = []
+
+        def receiver(sender, payload, **kwargs):
+            calls.append(payload["id"])
+            if len(calls) == 1:
+                raise RuntimeError("database down")
+
+        client.raise_request_exception = False
+        lm_webhook_received.connect(receiver)
+        try:
+            payload = webhook_payload("message.hard_bounced")
+            assert post_webhook(payload).status_code == 500
+            assert post_webhook(payload).status_code == 200
+        finally:
+            lm_webhook_received.disconnect(receiver)
+        assert calls == ["evt_1", "evt_1"]
+        assert LmEmailEvent.objects.count() == 1

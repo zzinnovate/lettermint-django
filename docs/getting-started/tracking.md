@@ -233,7 +233,7 @@ Add `X-Lettermint-Track: false` to mail nothing ever looks up, such as login cod
 
 ## Signals
 
-Import from `lettermint_django.signals`. All signals pass `sender=LmEmailEvent` and the keyword arguments `event` (the stored `LmEmailEvent`) and `email_message` (the matching `LmEmailMessage`, or `None`).
+Import from `lettermint_django.signals`. The `lm_email_*` signals pass `sender=LmEmailEvent` and the keyword arguments `event` (the stored `LmEmailEvent`) and `email_message` (the matching `LmEmailMessage`, or `None`).
 
 | Signal | Sent for |
 |---|---|
@@ -255,6 +255,36 @@ def handle_bounce(sender, event, email_message, **kwargs):
 ```
 
 Receivers run synchronously inside the webhook request. Exceptions raised by a receiver are logged and swallowed, so a broken receiver never causes Lettermint to retry the delivery. Keep receivers fast; offload slow work to a task queue.
+
+### Keeping events in your own tables
+
+`lm_webhook_received` hands you every verified delivery except `webhook.test`, whether or not this app stores it. Set `LETTERMINT_TRACKING = False` to keep events only on your side:
+
+```python
+from django.dispatch import receiver
+
+from lettermint_django.signals import lm_webhook_received
+
+
+@receiver(lm_webhook_received)
+def keep_event(sender, payload, **kwargs):
+    if payload["event"] == "message.hard_bounced":
+        MailEvent.objects.get_or_create(
+            event_id=payload["id"],
+            defaults={"message_id": payload["data"]["message_id"], "recipient": payload["data"]["recipient"]},
+        )
+```
+
+Unlike the signals above, an exception here is not swallowed: the endpoint answers with a `5xx` and Lettermint delivers the event again. A receiver can therefore see the same `payload["id"]` twice. The payload is the full webhook body, so a `message.inbound` event carries the complete incoming mail if your webhook subscribes to it.
+
+To match events to what you sent, read the id from the message after sending:
+
+```python
+message.send()
+message.lettermint_message_id   # the message_id in the webhook events
+```
+
+For a bulk send the id is on each `BulkItem` as `message_id`.
 
 ## Admin
 

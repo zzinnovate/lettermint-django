@@ -1,6 +1,6 @@
 [project]
 name = "lettermint-django"
-version = "0.5.0"
+version = "0.5.1"
 description = "Django email backend for Lettermint with delivery tracking: signed webhooks store every message and event (delivered, bounced, opened, clicked) in your database and admin"
 authors = [{name = "Sjoerd Zaalberg van Zelst", email = "hello@zzinnovate.com"}]
 license = "MIT"
