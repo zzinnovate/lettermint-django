@@ -226,6 +226,35 @@ class TestLettermintEmailBackendSendMessages:
             backend.send_messages([simple_email])
 
 
+class TestMessageId:
+    @pytest.fixture(autouse=True)
+    def _api_key(self, settings):
+        settings.LETTERMINT_API_KEY = "lm_key"
+
+    def test_sent_message_carries_its_id(self, mock_lettermint, simple_email):
+        assert LettermintEmailBackend().send_messages([simple_email]) == 1
+        assert simple_email.lettermint_message_id == "msg_test_1"
+
+    def test_id_does_not_depend_on_tracking(self, settings, mock_lettermint, simple_email):
+        settings.LETTERMINT_TRACKING = False
+        LettermintEmailBackend().send_messages([simple_email])
+        assert simple_email.lettermint_message_id == "msg_test_1"
+
+    def test_failed_resend_does_not_keep_the_old_id(self, mock_lettermint, simple_email):
+        _, _, mock_emails = mock_lettermint
+        LettermintEmailBackend().send_messages([simple_email])
+        mock_emails.send.side_effect = RuntimeError("API error")
+        with pytest.raises(RuntimeError):
+            LettermintEmailBackend().send_messages([simple_email])
+        assert simple_email.lettermint_message_id is None
+
+    def test_response_without_an_id_gives_none(self, mock_lettermint, simple_email):
+        _, _, mock_emails = mock_lettermint
+        mock_emails.send.return_value = {"status": "pending"}
+        LettermintEmailBackend().send_messages([simple_email])
+        assert simple_email.lettermint_message_id is None
+
+
 class TestNormalizeAddress:
     def test_full_address(self):
         result = LettermintEmailBackend._normalize_address("Sender <sender@example.com>")

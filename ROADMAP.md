@@ -124,6 +124,7 @@ lettermint-django is actively developed with a clear path to a stable 1.0 releas
 
 - [ ] **Engagement Events**: Support `message.opened`, `message.clicked` webhook events
 - [ ] **Event Signals**: `email_opened`, `email_clicked` signals for engagement tracking
+- [x] **Own Storage**: `lm_webhook_received` and `EmailMessage.lettermint_message_id`, for projects that keep events in their own tables
 - [ ] **Analytics Helpers**: Query builders for bounce rate, open rate, click-through rate calculations
 - [ ] **Advanced Filtering**: Status filters by date range, recipient, route, engagement type
 - [ ] **Webhook Retry & Delivery Logs**: Track webhook delivery attempts and failures

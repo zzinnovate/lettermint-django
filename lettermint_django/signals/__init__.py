@@ -1,6 +1,6 @@
 """Django signals emitted when a Lettermint webhook event is stored.
 
-One module per signal. All signals are sent with ``sender=LmEmailEvent`` and
+One module per signal. The ``lm_email_*`` signals are sent with ``sender=LmEmailEvent`` and
 these keyword arguments:
 
 - ``event``: the stored :class:`~lettermint_django.models.LmEmailEvent`
@@ -11,6 +11,11 @@ these keyword arguments:
 Receivers are called synchronously from the webhook request. Exceptions raised
 by receivers are logged, never propagated, so a broken receiver cannot cause
 Lettermint to retry the delivery.
+
+``lm_webhook_received`` is for projects that keep events in their own tables.
+It carries ``payload``, the verified webhook envelope as a dict, and is sent
+whether or not tracking stores the event. Here an exception does propagate, so
+Lettermint gets a ``5xx`` and delivers the event again.
 
 Example::
 
@@ -26,5 +31,6 @@ from .lm_email_bounced import lm_email_bounced
 from .lm_email_delivered import lm_email_delivered
 from .lm_email_event import lm_email_event
 from .lm_email_failed import lm_email_failed
+from .lm_webhook_received import lm_webhook_received
 
-__all__ = ["lm_email_bounced", "lm_email_delivered", "lm_email_event", "lm_email_failed"]
+__all__ = ["lm_email_bounced", "lm_email_delivered", "lm_email_event", "lm_email_failed", "lm_webhook_received"]

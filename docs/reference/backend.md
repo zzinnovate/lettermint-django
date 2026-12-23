@@ -28,7 +28,7 @@ Each message is translated with `build_payload()` and sent as that dict with the
 
 ### `send_single(email_message)`
 
-Sends one message and returns the Lettermint response dict (`message_id`, `status`), or `None` when the message has no recipients. SDK errors (`lettermint.LettermintError` subclasses) propagate. `_send()` is kept as an alias.
+Sends one message and returns the Lettermint response dict (`message_id`, `status`), or `None` when the message has no recipients. SDK errors (`lettermint.LettermintError` subclasses) propagate. The id is also set on the message as `lettermint_message_id`, so it is there after `EmailMessage.send()` too. `_send()` is kept as an alias.
 
 ### `build_payload(email_message)`
 
