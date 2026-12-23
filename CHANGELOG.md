@@ -2,12 +2,14 @@
 
 ## [Unreleased]
 
+---
+
+## [0.5.1] - 2026-12-23
+
 ### Added
 
 - `lm_webhook_received` signal with the verified `payload` of every webhook delivery except `webhook.test`, also with `LETTERMINT_TRACKING = False`. For projects that keep events in their own tables: an exception in a receiver returns a `5xx`, so Lettermint delivers the event again. The `lm_email_*` signals are unchanged
 - A sent `EmailMessage` carries Lettermint's id as `lettermint_message_id`, with or without tracking
-
----
 
 ## [0.5.0] - 2026-12-11
 
